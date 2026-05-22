@@ -1,0 +1,1648 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>皇家小虎竞品雷达联机版</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --panel-2: #f9fafb;
+      --ink: #17202a;
+      --muted: #6b7280;
+      --line: #dfe4ea;
+      --brand: #0f766e;
+      --blue: #2563eb;
+      --hot: #dc2626;
+      --warn: #d97706;
+      --good: #16803c;
+      --soft-green: #e7f6f1;
+      --soft-blue: #eaf1ff;
+      --soft-red: #fff0f0;
+      --soft-warn: #fff7e6;
+      --shadow: 0 12px 28px rgba(20, 31, 43, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { border: 0; cursor: pointer; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .app-shell { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 22px;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+      background: linear-gradient(135deg, #d9480f, #0f766e);
+      box-shadow: inset 0 -12px 20px rgba(0, 0, 0, 0.16);
+      flex: 0 0 auto;
+    }
+    h1 { margin: 0; font-size: 20px; line-height: 1.25; }
+    .subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .pill.good { color: #14532d; background: var(--soft-green); border-color: #bbf7d0; }
+    .pill.warn { color: #92400e; background: var(--soft-warn); border-color: #fed7aa; }
+    .pill.bad { color: #991b1b; background: var(--soft-red); border-color: #fecaca; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--brand);
+      font-weight: 800;
+    }
+    .btn.secondary { background: #1f2937; }
+    .btn.blue { background: var(--blue); }
+    .btn.warn { background: var(--warn); }
+    .btn.ghost { color: var(--ink); background: #fff; border: 1px solid var(--line); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px;
+      max-width: 1500px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .sidebar { display: flex; flex-direction: column; gap: 12px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+    .filter-panel { padding: 14px; position: sticky; top: 83px; }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    .field label { color: var(--muted); font-size: 12px; font-weight: 800; }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 38px;
+      padding: 9px 10px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+    }
+    .textarea { min-height: 86px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.13); }
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 260px; overflow: auto; }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 7px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-2);
+      user-select: none;
+      overflow: hidden;
+    }
+    .check span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .main { min-width: 0; display: grid; gap: 14px; }
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      background: #e9edf2;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .tab {
+      min-height: 36px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      color: #334155;
+      background: transparent;
+      white-space: nowrap;
+      font-weight: 900;
+    }
+    .tab.active { background: #fff; color: var(--brand); box-shadow: 0 1px 8px rgba(31, 41, 55, 0.09); }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpi { padding: 14px; min-height: 112px; }
+    .kpi .label { color: var(--muted); font-size: 12px; font-weight: 900; }
+    .kpi .value { margin-top: 8px; font-size: 26px; font-weight: 900; line-height: 1; }
+    .kpi .delta { margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .delta strong { color: var(--brand); }
+
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr); gap: 14px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 14px 0; }
+    .panel-head h2 { margin: 0; font-size: 16px; }
+    .panel-body { padding: 14px; }
+    .chart-list, .alert-list, .pain-list { display: grid; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 74px; align-items: center; gap: 10px; }
+    .bar-label { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { height: 14px; background: #edf2f7; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand), var(--blue)); }
+    .bar-value { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .alert-item {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-2);
+    }
+    .alert-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--warn);
+    }
+    .alert-item.hot .alert-icon { background: var(--hot); }
+    .alert-item.good .alert-icon { background: var(--good); }
+    .alert-title { font-weight: 900; line-height: 1.35; }
+    .alert-meta { margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+
+    .table-wrap { overflow: auto; border-top: 1px solid var(--line); }
+    table { width: 100%; min-width: 1060px; border-collapse: collapse; background: #fff; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { position: sticky; top: 0; z-index: 3; color: #475569; background: #f8fafc; font-size: 12px; font-weight: 900; }
+    .product-cell { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 10px; min-width: 260px; }
+    .thumb {
+      width: 56px;
+      height: 42px;
+      border-radius: 7px;
+      position: relative;
+      overflow: hidden;
+      background: #e8eef5;
+      box-shadow: inset 0 0 0 1px rgba(23, 32, 42, 0.08);
+    }
+    .thumb::before {
+      content: "";
+      position: absolute;
+      inset: 8px 8px 6px;
+      border-radius: 7px 7px 11px 11px;
+      background: linear-gradient(145deg, #fff7d6, #f8d888);
+      box-shadow: 0 7px 12px rgba(23, 32, 42, 0.12);
+    }
+    .thumb::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 10px;
+      right: 8px;
+      bottom: 7px;
+      border-radius: 999px;
+      background: #d9480f;
+      box-shadow: -16px -11px 0 -3px #f59e0b, -26px 2px 0 -3px #b91c1c;
+    }
+    .thumb.pork::before { background: linear-gradient(145deg, #ffe4e6, #f0a7b2); }
+    .thumb.ball::before { background: linear-gradient(145deg, #e0f2fe, #8bd3dd); }
+    .thumb.sausage::before { background: linear-gradient(145deg, #fee2e2, #e87979); }
+    .product-name { font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; }
+    .product-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: #334155;
+      background: #eef2f7;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .tag.new { color: #9a3412; background: var(--soft-warn); }
+    .tag.risk { color: #991b1b; background: var(--soft-red); }
+    .tag.win { color: #14532d; background: var(--soft-green); }
+    .tag.blue { color: #1e3a8a; background: var(--soft-blue); }
+    .metric { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 900; }
+    .muted { color: var(--muted); }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .info-card { padding: 14px; min-height: 154px; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      color: #fff;
+      background: #334155;
+      font-weight: 900;
+    }
+    .card-title { margin: 10px 0 8px; font-size: 16px; font-weight: 900; line-height: 1.35; overflow-wrap: anywhere; }
+    .card-meta { display: flex; flex-wrap: wrap; gap: 7px; color: var(--muted); font-size: 12px; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .summary-card { padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+    .summary-card strong { display: block; margin-top: 4px; font-size: 18px; }
+    .summary-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .discover-toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .comment-grid, .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .pain-item { padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+    .pain-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 900; }
+    .pain-desc { margin-top: 7px; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .form-grid .wide { grid-column: span 3; }
+    .notice {
+      padding: 12px;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      line-height: 1.55;
+    }
+    .codebox {
+      padding: 11px;
+      border-radius: 8px;
+      background: #111827;
+      color: #e5e7eb;
+      overflow: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .empty { padding: 30px; text-align: center; color: var(--muted); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; }
+      .filter-panel { position: static; }
+      .dashboard-grid, .comment-grid, .settings-grid, .discover-toolbar { grid-template-columns: 1fr; }
+      .kpis, .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 700px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .top-actions { justify-content: flex-start; }
+      .layout { padding: 10px; }
+      .kpis, .cards-grid, .form-grid, .summary-grid { grid-template-columns: 1fr; }
+      .form-grid .wide { grid-column: auto; }
+      .check-grid { grid-template-columns: 1fr; }
+    }
+
+    .pending-row { background: #fffdf7; }
+    .confirmed-row { background: #ffffff; }
+    .pending-row .product-name::after {
+      content: " 待核对";
+      color: var(--warn);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="identity">
+        <div class="logo" aria-hidden="true">虎</div>
+        <div>
+          <h1>皇家小虎竞品雷达联机版</h1>
+          <div class="subtitle">自动发现品牌与SKU线索 · 后端保存数据 · 可接入平台授权数据源</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="todayPill">今日</span>
+        <span class="pill warn" id="serverPill">连接后台中</span>
+        <span class="pill" id="providerPill">搜索源检测中</span>
+        <button class="btn ghost" id="resetBtn" title="恢复样例数据">↺ 重置</button>
+        <button class="btn secondary" id="exportBtn" title="导出当前筛选结果">⇩ 导出 CSV</button>
+        <button class="btn secondary" id="backupBtn" title="导出完整 JSON 备份">⇩ 备份 JSON</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="panel filter-panel" aria-label="筛选器">
+          <h2 class="section-title">筛选条件 <span class="muted" id="filterCount">0</span></h2>
+          <div class="field">
+            <label for="keywordInput">关键词</label>
+            <input class="input" id="keywordInput" type="search" placeholder="品牌、品名、卖点、平台" />
+          </div>
+          <div class="field">
+            <label>品牌</label>
+            <div class="check-grid" id="brandChecks"></div>
+          </div>
+          <div class="field">
+            <label for="categorySelect">品类</label>
+            <select class="select" id="categorySelect"></select>
+          </div>
+          <div class="field">
+            <label for="platformSelect">平台</label>
+            <select class="select" id="platformSelect"></select>
+          </div>
+          <div class="field">
+            <label for="sourceSelect">数据来源</label>
+            <select class="select" id="sourceSelect"></select>
+          </div>
+          <div class="field">
+            <label for="confirmSelect">确认状态</label>
+            <select class="select" id="confirmSelect">
+              <option value="全部状态">全部状态</option>
+              <option value="待人工确认">待人工确认</option>
+              <option value="已确认">已确认</option>
+            </select>
+          </div>
+        </section>
+      </aside>
+
+      <main class="main">
+        <nav class="tabs" aria-label="页面标签">
+          <button class="tab active" data-tab="overview">概览</button>
+          <button class="tab" data-tab="sku">SKU库</button>
+          <button class="tab" data-tab="discover">线索池/联网发现</button>
+          <button class="tab" data-tab="new">新品</button>
+          <button class="tab" data-tab="comments">评论机会</button>
+          <button class="tab" data-tab="entry">数据录入</button>
+          <button class="tab" data-tab="settings">权限配置</button>
+        </nav>
+
+        <section class="kpis" aria-label="关键指标">
+          <article class="panel kpi">
+            <div class="label">监控 SKU</div>
+            <div class="value" id="kpiSku">0</div>
+            <div class="delta">当前筛选结果</div>
+          </article>
+          <article class="panel kpi">
+            <div class="label">均价 / kg</div>
+            <div class="value" id="kpiPrice">-</div>
+            <div class="delta">有价格和重量时计算</div>
+          </article>
+          <article class="panel kpi">
+            <div class="label">月销展示</div>
+            <div class="value" id="kpiSales">0</div>
+            <div class="delta">公开展示/授权数据</div>
+          </article>
+          <article class="panel kpi">
+            <div class="label">待确认线索</div>
+            <div class="value" id="kpiDiscoveries">0</div>
+            <div class="delta"><strong id="kpiLeader">-</strong> 上新活跃</div>
+          </article>
+        </section>
+
+        <section id="tab-overview" class="tab-page">
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-head">
+                <h2>品类热度</h2>
+                <span class="pill">月销展示</span>
+              </div>
+              <div class="panel-body">
+                <div class="chart-list" id="categoryChart"></div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <h2>预警</h2>
+                <span class="pill">自动规则</span>
+              </div>
+              <div class="panel-body">
+                <div class="alert-list" id="alertList"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tab-sku" class="tab-page hidden">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>SKU 库</h2>
+              <span class="pill" id="skuCount">0 条</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>商品</th>
+                    <th>品牌</th>
+                    <th>平台</th>
+                    <th>规格</th>
+                    <th>到手价</th>
+                    <th>元/kg</th>
+                    <th>月销</th>
+                    <th>评论</th>
+                    <th>评分</th>
+                    <th>来源</th>
+                    <th>更新时间</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="skuTable"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="tab-discover" class="tab-page hidden">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>线索池 / 联网自动发现</h2>
+              <span class="pill" id="discoveryCount">0 条线索</span>
+            </div>
+            <div class="panel-body">
+              <div class="notice">
+                这里是“线索池”：搜索 API 只负责发现公开网页线索，不会直接代表正式 SKU。系统会给出候选商品名、来源类型、推荐动作和判断理由；请先查看来源标题、摘要和链接，再点击“转为SKU”，进入 SKU 库后人工编辑并确认。价格、销量、评论属于平台数据，后续需要接入京东/淘宝/抖音等授权接口或第三方数据源。
+              </div>
+              <form id="discoverForm" class="form-grid" style="margin-top: 12px;">
+                <div class="field wide">
+                  <label for="discoverKeyword">发现范围</label>
+                  <input class="input" id="discoverKeyword" value="速冻调理肉制品" placeholder="例如：速冻调理肉制品、空气炸锅鸡块、小酥肉新品" />
+                </div>
+                <div class="field">
+                  <label for="discoverMax">每个关键词结果数</label>
+                  <select class="select" id="discoverMax">
+                    <option value="8">8</option>
+                    <option value="12" selected>12</option>
+                    <option value="20">20</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>操作</label>
+                  <button class="btn blue" id="discoverBtn" type="submit">⌕ 开始联网发现</button>
+                  <button class="btn ghost" id="testDiscoverBtn" type="button">生成测试线索</button>
+                </div>
+                <div class="field">
+                  <label>状态</label>
+                  <div class="pill" id="discoverStatus">等待扫描</div>
+                </div>
+              </form>
+              <div id="dailyInsightSummary" style="margin-top: 12px;"></div>
+              <div id="discoverySummary" style="margin-top: 12px;"></div>
+              <div class="discover-toolbar" aria-label="线索筛选">
+                <div class="field">
+                  <label for="discoverPlatformFilter">平台筛选</label>
+                  <select class="select" id="discoverPlatformFilter"></select>
+                </div>
+                <div class="field">
+                  <label for="discoverCategoryFilter">品类筛选</label>
+                  <select class="select" id="discoverCategoryFilter"></select>
+                </div>
+                <div class="field">
+                  <label for="discoverPriorityFilter">优先级筛选</label>
+                  <select class="select" id="discoverPriorityFilter">
+                    <option value="全部优先级">全部优先级</option>
+                    <option value="高">高</option>
+                    <option value="中">中</option>
+                    <option value="低">低</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="discoverStatusFilter">状态筛选</label>
+                  <select class="select" id="discoverStatusFilter"></select>
+                </div>
+              </div>
+            </div>
+          </article>
+          <div class="cards-grid" id="discoveryCards" style="margin-top: 14px;"></div>
+        </section>
+
+        <section id="tab-new" class="tab-page hidden">
+          <div class="cards-grid" id="newCards"></div>
+        </section>
+
+        <section id="tab-comments" class="tab-page hidden">
+          <div class="comment-grid">
+            <article class="panel">
+              <div class="panel-head">
+                <h2>差评痛点</h2>
+                <span class="pill">评论标签</span>
+              </div>
+              <div class="panel-body">
+                <div class="pain-list" id="painList"></div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <h2>产品机会</h2>
+                <span class="pill">策划方向</span>
+              </div>
+              <div class="panel-body">
+                <div class="pain-list" id="chanceList"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="tab-entry" class="tab-page hidden">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>录入一个竞品 SKU</h2>
+              <span class="pill">保存到后端数据文件</span>
+            </div>
+            <div class="panel-body">
+              <form id="entryForm" class="form-grid">
+                <div class="field">
+                  <label for="entryBrand">品牌</label>
+                  <input class="input" id="entryBrand" required placeholder="例如：安井" />
+                </div>
+                <div class="field">
+                  <label for="entryName">品名</label>
+                  <input class="input" id="entryName" required placeholder="例如：小酥肉 1kg" />
+                </div>
+                <div class="field">
+                  <label for="entryCategory">品类</label>
+                  <input class="input" id="entryCategory" required placeholder="例如：小酥肉" />
+                </div>
+                <div class="field">
+                  <label for="entryPlatform">平台</label>
+                  <input class="input" id="entryPlatform" required placeholder="例如：京东" />
+                </div>
+                <div class="field">
+                  <label for="entrySpec">规格</label>
+                  <input class="input" id="entrySpec" required placeholder="例如：1kg/袋" />
+                </div>
+                <div class="field">
+                  <label for="entryWeight">重量 kg</label>
+                  <input class="input" id="entryWeight" type="number" step="0.01" min="0" placeholder="1" />
+                </div>
+                <div class="field">
+                  <label for="entryPrice">到手价</label>
+                  <input class="input" id="entryPrice" type="number" step="0.01" min="0" placeholder="39.9" />
+                </div>
+                <div class="field">
+                  <label for="entrySales">月销展示</label>
+                  <input class="input" id="entrySales" type="number" step="1" min="0" placeholder="1200" />
+                </div>
+                <div class="field">
+                  <label for="entryReviews">评论数</label>
+                  <input class="input" id="entryReviews" type="number" step="1" min="0" placeholder="300" />
+                </div>
+                <div class="field">
+                  <label for="entryRating">评分</label>
+                  <input class="input" id="entryRating" type="number" step="0.1" min="0" max="5" placeholder="4.7" />
+                </div>
+                <div class="field">
+                  <label for="entryIsNew">是否新品</label>
+                  <select class="select" id="entryIsNew">
+                    <option value="true">是</option>
+                    <option value="false">否</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="entryUrl">链接</label>
+                  <input class="input" id="entryUrl" placeholder="商品链接" />
+                </div>
+                <div class="field wide">
+                  <label for="entryTags">卖点/评论标签</label>
+                  <textarea class="textarea" id="entryTags" placeholder="空气炸锅, 肉感, 偏咸"></textarea>
+                </div>
+                <div class="field wide">
+                  <button class="btn" type="submit">＋ 添加 SKU</button>
+                </div>
+              </form>
+            </div>
+          </article>
+        </section>
+
+        <section id="tab-settings" class="tab-page hidden">
+          <div class="settings-grid">
+            <article class="panel">
+              <div class="panel-head"><h2>当前权限状态</h2><span class="pill">只显示是否配置</span></div>
+              <div class="panel-body">
+                <div class="pain-list" id="providerList"></div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><h2>下一步要准备</h2><span class="pill">给零基础看的清单</span></div>
+              <div class="panel-body">
+                <div class="pain-item">
+                  <div class="pain-title">1. Node.js</div>
+                  <div class="pain-desc">用于运行这个后端。你电脑当前环境里的 node 命令可能被系统拦截，建议安装 Node.js LTS 正式版。</div>
+                </div>
+                <div class="pain-item">
+                  <div class="pain-title">2. 搜索 API Key</div>
+                  <div class="pain-desc">推荐 Tavily、Bing Web Search 或 SerpAPI。没有 Key 也能用 DuckDuckGo 兜底，但中文电商线索会弱很多。</div>
+                </div>
+                <div class="pain-item">
+                  <div class="pain-title">3. 平台数据授权</div>
+                  <div class="pain-desc">真实价格、销量、评论需要京东/淘宝/抖音等平台授权接口、商家/服务商权限，或合规第三方数据服务。</div>
+                </div>
+                <div class="codebox">复制 config.example.json 为 config.local.json，然后填入 API Key。<br>双击 start-radar.bat 启动，浏览器打开 http://127.0.0.1:8765</div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      status: null,
+      products: [],
+      discoveries: [],
+      lastDiscoverySummary: null,
+      activeTab: "overview",
+      selectedBrands: new Set()
+    };
+
+    const el = id => document.getElementById(id);
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[char]));
+    }
+
+    function positiveValue(value) {
+      const number = Number(value);
+      return Number.isFinite(number) && number > 0;
+    }
+
+    function sourceLink(item) {
+      const title = item.sourceTitle || item.name || item.title || "来源链接";
+      const url = item.sourceUrl || item.source || item.url || "";
+      if (!url) return escapeHtml(title);
+      return `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(title)}</a>`;
+    }
+
+    function getAccessPassword() {
+      return localStorage.getItem("radarAccessPassword") || "";
+    }
+
+    function setAccessPassword(value) {
+      if (value) localStorage.setItem("radarAccessPassword", value);
+      else localStorage.removeItem("radarAccessPassword");
+    }
+
+    async function api(path, options = {}) {
+      const { requirePassword, _passwordRetried, headers: customHeaders, ...fetchOptions } = options;
+      const headers = { "Content-Type": "application/json", ...(customHeaders || {}) };
+      const storedPassword = getAccessPassword();
+      if (storedPassword || requirePassword) headers["X-Access-Password"] = storedPassword;
+
+      const response = await fetch(path, { ...fetchOptions, headers });
+      let data = {};
+      try {
+        data = await response.json();
+      } catch {
+        data = { ok: false, error: "服务器返回不是 JSON" };
+      }
+
+      if (response.status === 401 && data.needPassword && !_passwordRetried) {
+        setAccessPassword("");
+        const password = prompt("请输入网站访问密码。这个密码由部署环境变量 ACCESS_PASSWORD 设置。");
+        if (!password) throw new Error("需要访问密码");
+        setAccessPassword(password);
+        return api(path, { ...options, _passwordRetried: true });
+      }
+
+      if (!response.ok || data.ok === false) throw new Error(data.error || "请求失败");
+      return data;
+    }
+
+    async function loadAll() {
+      try {
+        const [status, productsData, discoveriesData] = await Promise.all([
+          api("/api/status"),
+          api("/api/products"),
+          api("/api/discoveries")
+        ]);
+        state.status = status;
+        state.products = productsData.products || [];
+        state.discoveries = discoveriesData.discoveries || [];
+        el("serverPill").textContent = "后台已连接";
+        el("serverPill").className = "pill good";
+        updateProviderPill();
+        setupFilters();
+        render();
+      } catch (error) {
+        el("serverPill").textContent = "后台未连接";
+        el("serverPill").className = "pill bad";
+        el("providerPill").textContent = "请用 node server.mjs 启动";
+        showOfflineMessage(error.message);
+      }
+    }
+
+    function showOfflineMessage(message) {
+      document.querySelector(".main").innerHTML = `
+        <section class="panel">
+          <div class="panel-body">
+            <h2>还没有连接到后台</h2>
+            <p class="muted">请先启动联机版后端，再刷新页面。</p>
+            <div class="codebox">cd C:\\Users\\86186\\Documents\\Codex\\2026-05-20\\new-chat<br>node server.mjs</div>
+            <p class="muted">错误信息：${escapeHtml(message)}</p>
+          </div>
+        </section>`;
+    }
+
+    function updateProviderPill() {
+      const providers = state.status?.providers || {};
+      const active = providers.aliyun ? "阿里云联网搜索" : providers.tavily ? "Tavily" : providers.bing ? "Bing" : providers.serpapi ? "SerpAPI" : "DuckDuckGo兜底";
+      const paid = providers.aliyun || providers.tavily || providers.bing || providers.serpapi;
+      const lock = state.status?.accessProtected ? " · 已启用访问密码" : "";
+      el("providerPill").textContent = `搜索源：${active}${lock}`;
+      el("providerPill").className = paid ? "pill good" : "pill warn";
+    }
+
+    function setupFilters() {
+      const currentBrands = state.selectedBrands.size ? state.selectedBrands : null;
+      const brands = unique(state.products.map(item => item.brand).filter(Boolean)).sort();
+      state.selectedBrands = new Set(currentBrands ? brands.filter(brand => currentBrands.has(brand)) : brands);
+      el("brandChecks").innerHTML = brands.map(brand => `
+        <label class="check" title="${escapeHtml(brand)}">
+          <input type="checkbox" value="${escapeHtml(brand)}" ${state.selectedBrands.has(brand) ? "checked" : ""} />
+          <span>${escapeHtml(brand)}</span>
+        </label>
+      `).join("");
+      fillSelect("categorySelect", "全部品类", unique(state.products.map(item => item.category)));
+      fillSelect("platformSelect", "全部平台", unique(state.products.map(item => item.platform)));
+      fillSelect("sourceSelect", "全部来源", unique(state.products.map(item => item.dataSource)));
+      const currentStatus = el("confirmSelect").value || "全部状态";
+      el("confirmSelect").innerHTML = [
+        "全部状态",
+        "待人工确认",
+        "已确认"
+      ].map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
+      el("confirmSelect").value = ["全部状态", "待人工确认", "已确认"].includes(currentStatus) ? currentStatus : "全部状态";
+    }
+
+    function fillSelect(id, first, values) {
+      const current = el(id).value;
+      const options = [first, ...values.filter(Boolean).sort()];
+      el(id).innerHTML = options.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
+      if (options.includes(current)) el(id).value = current;
+    }
+
+    function setupDiscoveryFilters() {
+      fillSelect("discoverPlatformFilter", "全部平台", unique(state.discoveries.map(item => item.platform)));
+      fillSelect("discoverCategoryFilter", "全部品类", unique(state.discoveries.map(item => item.category)));
+      fillSelect("discoverStatusFilter", "全部状态", unique(state.discoveries.map(item => item.status)));
+    }
+
+    function getFilteredDiscoveries() {
+      const platform = el("discoverPlatformFilter").value || "全部平台";
+      const category = el("discoverCategoryFilter").value || "全部品类";
+      const priority = el("discoverPriorityFilter").value || "全部优先级";
+      const status = el("discoverStatusFilter").value || "全部状态";
+      return state.discoveries.filter(item =>
+        (platform === "全部平台" || item.platform === platform)
+        && (category === "全部品类" || item.category === category)
+        && (priority === "全部优先级" || item.priority === priority)
+        && (status === "全部状态" || item.status === status)
+      );
+    }
+
+    function getFilteredProducts() {
+      const keyword = el("keywordInput").value.trim().toLowerCase();
+      const category = el("categorySelect").value;
+      const platform = el("platformSelect").value;
+      const source = el("sourceSelect").value;
+      const confirmStatus = el("confirmSelect").value || "全部状态";
+      return state.products.filter(item => {
+        const pool = [item.brand, item.name, item.productName, item.category, item.platform, item.spec, item.dataSource, ...(item.tags || []), ...(item.sentiment || [])].join(" ").toLowerCase();
+        const status = productStatus(item);
+        return state.selectedBrands.has(item.brand)
+          && (category === "全部品类" || item.category === category)
+          && (platform === "全部平台" || item.platform === platform)
+          && (source === "全部来源" || item.dataSource === source)
+          && (confirmStatus === "全部状态" || status === confirmStatus)
+          && (!keyword || pool.includes(keyword));
+      });
+    }
+
+    function render() {
+      const items = getFilteredProducts();
+      renderKpis(items);
+      renderCategoryChart(items);
+      renderAlerts(items);
+      renderSkuTable(items);
+      renderDiscoveries();
+      renderNewCards(items);
+      renderComments(items);
+      renderSettings();
+    }
+
+    function renderKpis(items) {
+      const priced = items.filter(item => Number(item.price) > 0 && Number(item.weightKg) > 0);
+      const avgPrice = priced.length ? priced.reduce((sum, item) => sum + pricePerKg(item), 0) / priced.length : 0;
+      const totalSales = items.reduce((sum, item) => sum + Number(item.sales || 0), 0);
+      const pendingDiscoveries = state.discoveries.filter(item => item.status === "待确认").length;
+      const brandNews = {};
+      items.filter(item => item.isNew).forEach(item => brandNews[item.brand] = (brandNews[item.brand] || 0) + 1);
+      const leader = Object.entries(brandNews).sort((a, b) => b[1] - a[1])[0]?.[0] || "-";
+      el("kpiSku").textContent = items.length;
+      el("kpiPrice").textContent = avgPrice ? yuan(avgPrice) : "-";
+      el("kpiSales").textContent = formatNumber(totalSales);
+      el("kpiDiscoveries").textContent = pendingDiscoveries;
+      el("kpiLeader").textContent = leader;
+      el("filterCount").textContent = `${items.length} 条`;
+      el("skuCount").textContent = `${items.length} 条`;
+      el("discoveryCount").textContent = `${state.discoveries.length} 条线索`;
+    }
+
+    function renderCategoryChart(items) {
+      const grouped = {};
+      items.forEach(item => grouped[item.category || "待确认"] = (grouped[item.category || "待确认"] || 0) + Number(item.sales || 0));
+      const rows = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
+      const max = Math.max(...rows.map(row => row[1]), 1);
+      el("categoryChart").innerHTML = rows.length ? rows.map(([name, value]) => `
+        <div class="bar-row">
+          <div class="bar-label" title="${escapeHtml(name)}">${escapeHtml(name)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width: ${Math.max(6, value / max * 100)}%"></div></div>
+          <div class="bar-value">${formatNumber(value)}</div>
+        </div>
+      `).join("") : `<div class="empty">没有匹配数据</div>`;
+    }
+
+    function renderAlerts(items) {
+      const discoveries = state.discoveries.filter(item => item.status === "待确认");
+      const hottest = [...items].sort((a, b) => Number(b.sales || 0) - Number(a.sales || 0))[0];
+      const newest = items.filter(item => item.isNew).sort((a, b) => String(b.updated).localeCompare(String(a.updated)))[0];
+      const alerts = [];
+      if (discoveries.length) alerts.push({ type: "good", icon: "线", title: `${discoveries.length} 条联网线索待确认`, meta: "进入“联网发现”后可以加入SKU库或忽略" });
+      if (newest) alerts.push({ type: "good", icon: "新", title: `${newest.brand} 新品：${newest.name}`, meta: `${newest.category} · ${newest.platform} · ${newest.updated}` });
+      if (hottest) alerts.push({ type: "hot", icon: "热", title: `${hottest.category} 热度最高`, meta: `${hottest.brand} ${hottest.name} · 月销展示 ${formatNumber(hottest.sales)}` });
+      alerts.push({ type: "", icon: "权", title: "价格/销量/评论需要授权数据源", meta: "搜索可以发现线索，但不能替代平台授权数据" });
+      el("alertList").innerHTML = alerts.map(item => `
+        <div class="alert-item ${item.type}">
+          <div class="alert-icon">${escapeHtml(item.icon)}</div>
+          <div>
+            <div class="alert-title">${escapeHtml(item.title)}</div>
+            <div class="alert-meta">${escapeHtml(item.meta)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderSkuTable(items) {
+      el("skuTable").innerHTML = items.length ? items.map(item => {
+        const status = productStatus(item);
+        const statusClass = status === "已确认" ? "win" : "risk";
+        const displayName = displayProductName(item);
+        const cleanTags = visibleProductTags(item).slice(0, 3);
+        const rowClass = status === "已确认" ? "confirmed-row" : "pending-row";
+        return `
+        <tr class="${rowClass}">
+          <td>
+            <div class="product-cell">
+              <div class="thumb ${categoryClass(item.category)}" aria-hidden="true"></div>
+              <div>
+                <div class="product-name">${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noreferrer">${escapeHtml(displayName)}</a>` : escapeHtml(displayName)}</div>
+                <div class="product-tags">
+                  ${item.isNew ? `<span class="tag new">新品</span>` : ""}
+                  <span class="tag ${statusClass}">${escapeHtml(status)}</span>
+                  ${cleanTags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
+                </div>
+                ${status !== "已确认" ? `<div class="alert-meta">这条来自联网发现，仍需人工核对商品名、品牌、规格和价格。</div>` : ""}
+                ${item.sourceTitle ? `<div class="alert-meta">来源：${sourceLink(item)}</div>` : ""}
+              </div>
+            </div>
+          </td>
+          <td><strong>${escapeHtml(displayBrand(item))}</strong></td>
+          <td>${escapeHtml(item.platform || "公开网页")}</td>
+          <td>${escapeHtml(item.spec || "-")}</td>
+          <td class="metric">${positiveValue(item.price) ? yuan(item.price) : "-"}</td>
+          <td class="metric">${pricePerKg(item) ? yuan(pricePerKg(item)) : "-"}</td>
+          <td class="metric">${positiveValue(item.sales) ? formatNumber(item.sales) : "-"}</td>
+          <td class="metric">${positiveValue(item.reviews) ? formatNumber(item.reviews) : "-"}</td>
+          <td class="metric">${positiveValue(item.rating) ? Number(item.rating).toFixed(1) : "-"}</td>
+          <td><span class="tag blue">${escapeHtml(item.dataSource || "未知")}</span></td>
+          <td class="muted">${escapeHtml(item.updated || "-")}</td>
+          <td>
+            <div class="card-actions" style="margin-top: 0;">
+              ${status !== "已确认" ? `<button class="btn" onclick="confirmProduct('${escapeHtml(item.id)}')">确认</button>` : ""}
+              <button class="btn ghost" onclick="editProduct('${escapeHtml(item.id)}')">编辑</button>
+              <button class="btn ghost" onclick="deleteProduct('${escapeHtml(item.id)}')">删除</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="12" class="empty">没有匹配 SKU</td></tr>`;
+    }
+
+    function renderDiscoveries() {
+      setupDiscoveryFilters();
+      renderDailyInsightSummary();
+      renderDiscoverySummary();
+      const items = getFilteredDiscoveries().sort((a, b) => String(b.foundAt).localeCompare(String(a.foundAt)));
+      el("discoveryCount").textContent = `${items.length}/${state.discoveries.length} 条线索`;
+      const emptyText = state.discoveries.length
+        ? "当前筛选条件下没有匹配线索，可以放宽平台、品类、优先级或状态筛选。"
+        : "还没有联网线索，点击“开始联网发现”。";
+      el("discoveryCards").innerHTML = items.length ? items.map(item => {
+        const candidate = item.candidateProductName || item.productName || "待确认商品";
+        const sourceType = item.sourceType || "不确定";
+        const action = item.recommendedAction || (item.priority === "高" ? "高优先级确认" : item.priority === "中" ? "可观察 / 需要人工判断" : "低相关，建议先忽略");
+        const reasons = (item.qualityReasons || item.signals || []).slice(0, 4).map(reason => `<span class="tag">${escapeHtml(reason)}</span>`).join("");
+        return `
+        <article class="panel info-card">
+          <div class="card-top">
+            <span class="brand-badge">${escapeHtml(item.brand || "待确认")}</span>
+            <span class="tag ${item.priority === "高" ? "risk" : item.priority === "中" ? "new" : "blue"}">${escapeHtml(item.priority || "待定")}优先级</span>
+          </div>
+          <div class="card-title">${escapeHtml(candidate)}</div>
+          <div class="card-meta">
+            <span>来源类型：${escapeHtml(sourceType)}</span>
+            <span>${escapeHtml(item.category || "待确认")}</span>
+            <span>${escapeHtml(item.platform || "公开网页")}</span>
+            <span>${escapeHtml(item.provider || "搜索")}</span>
+            <span>可信度 ${escapeHtml(item.confidenceScore ?? item.score ?? 0)}</span>
+            <span>相关度 ${escapeHtml(item.relevanceScore ?? 0)}</span>
+          </div>
+          <div class="pain-desc"><strong>来源标题：</strong>${escapeHtml(item.title || "暂无标题")}</div>
+          <div class="pain-desc"><strong>摘要：</strong>${escapeHtml(item.snippet || "暂无摘要")}</div>
+          <div class="product-tags">
+            <span class="tag ${item.status === "待确认" ? "new" : "blue"}">${escapeHtml(item.status || "待确认")}</span>
+            <span class="tag ${action.includes("高") ? "risk" : action.includes("忽略") ? "blue" : "new"}">${escapeHtml(action)}</span>
+            ${item.isLikelyNew ? `<span class="tag win">疑似新品</span>` : ""}
+            ${item.isLikelyHot ? `<span class="tag risk">疑似爆款</span>` : ""}
+            ${item.isTestData ? `<span class="tag risk">测试数据</span>` : ""}
+            ${(item.tags || []).slice(0, 4).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
+          </div>
+          <div class="pain-desc"><strong>判断：</strong>${escapeHtml(item.recommendation || "建议人工确认来源")}</div>
+          ${reasons ? `<div class="product-tags">${reasons}</div>` : ""}
+          <div class="card-actions">
+            ${item.url ? `<a class="btn ghost" href="${escapeHtml(item.url)}" target="_blank" rel="noreferrer">打开来源</a>` : ""}
+            ${item.status === "待确认" ? `<button class="btn" onclick="acceptDiscovery('${escapeHtml(item.id)}')">转为SKU</button><button class="btn ghost" onclick="ignoreDiscovery('${escapeHtml(item.id)}')">忽略</button>` : ""}
+            <button class="btn ghost" onclick="deleteDiscovery('${escapeHtml(item.id)}')">删除线索</button>
+          </div>
+        </article>`;
+      }).join("") : `<article class="panel empty">${emptyText}</article>`;
+    }
+
+
+    function renderDailyInsightSummary() {
+      const box = el("dailyInsightSummary");
+      if (!box) return;
+      const dated = state.discoveries
+        .filter(item => item.foundAt)
+        .map(item => ({ ...item, day: String(item.foundAt).slice(0, 10) }))
+        .filter(item => item.day && item.day !== "undefined");
+      if (!dated.length) {
+        box.innerHTML = `
+          <div class="notice">
+            今日竞品摘要：暂无可分析的联网线索。搜索“鸡肉制品 / 小酥肉 / 鸡米花”等关键词后，这里会自动整理最值得关注的 Top 10。
+          </div>
+        `;
+        return;
+      }
+
+      const latestDay = dated.map(item => item.day).sort().at(-1);
+      const todayItems = dated.filter(item => item.day === latestDay);
+      const actionable = todayItems
+        .filter(item => item.status !== "已忽略")
+        .map(item => ({ ...item, insightScore: leadInsightScore(item) }))
+        .sort((a, b) => b.insightScore - a.insightScore)
+        .slice(0, 10);
+
+      const highCount = todayItems.filter(item => item.priority === "高" || String(item.recommendedAction || "").includes("高优先级")).length;
+      const skuActionCount = todayItems.filter(item => String(item.recommendedAction || "").includes("确认") || item.priority === "高").length;
+      const platforms = topCounts(todayItems.map(item => item.platform || "公开网页")).slice(0, 5);
+      const categories = topCounts(todayItems.map(item => item.category || "待确认")).slice(0, 5);
+      const candidates = topCounts(todayItems.map(item => item.candidateProductName || item.productName || "待确认商品")).slice(0, 5);
+
+      const topList = actionable.map((item, index) => {
+        const candidate = item.candidateProductName || item.productName || "待确认商品";
+        const action = item.recommendedAction || (item.priority === "高" ? "建议转为 SKU" : item.priority === "中" ? "建议人工观察" : "低相关，可先忽略");
+        const reason = dailyInsightReason(item);
+        return `
+          <div class="pain-item">
+            <div class="pain-title">
+              <span>${index + 1}. ${escapeHtml(candidate)}</span>
+              <span class="tag ${item.priority === "高" ? "risk" : item.priority === "中" ? "new" : "blue"}">${escapeHtml(item.priority || "待定")}优先级</span>
+            </div>
+            <div class="pain-desc">
+              ${escapeHtml(item.platform || "公开网页")} · ${escapeHtml(item.sourceType || "来源待判定")} · ${escapeHtml(action)} · ${escapeHtml(reason)}
+            </div>
+            <div class="pain-desc"><strong>来源：</strong>${escapeHtml(item.title || "暂无标题")}</div>
+            <div class="card-actions">
+              ${item.url ? `<a class="btn ghost" href="${escapeHtml(item.url)}" target="_blank" rel="noreferrer">打开来源</a>` : ""}
+              ${item.status === "待确认" ? `<button class="btn" onclick="acceptDiscovery('${escapeHtml(item.id)}')">转为SKU</button>` : `<span class="tag">${escapeHtml(item.status || "已处理")}</span>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = `
+        <div class="panel" style="background: linear-gradient(135deg, #f8fffd, #f8fbff); border-color: #cde7df;">
+          <div class="panel-head">
+            <h2>今日竞品线索摘要</h2>
+            <span class="pill">${escapeHtml(latestDay)}</span>
+          </div>
+          <div class="panel-body">
+            <div class="summary-grid">
+              <div class="summary-card"><span class="muted">当日新增线索</span><strong>${escapeHtml(todayItems.length)}</strong></div>
+              <div class="summary-card"><span class="muted">高优先级</span><strong>${escapeHtml(highCount)}</strong></div>
+              <div class="summary-card"><span class="muted">建议优先确认</span><strong>${escapeHtml(skuActionCount)}</strong></div>
+              <div class="summary-card"><span class="muted">候选商品数</span><strong>${escapeHtml(candidates.length)}</strong></div>
+            </div>
+            <div class="pain-item" style="margin-top: 10px;">
+              <div class="pain-title"><span>快速判断</span><span class="tag blue">Top 10</span></div>
+              <div class="summary-list">
+                <span class="tag">重点平台：${platforms.length ? platforms.map(item => `${item.name} ${item.count}`).join(" / ") : "暂无"}</span>
+                <span class="tag">重点品类：${categories.length ? categories.map(item => `${item.name} ${item.count}`).join(" / ") : "暂无"}</span>
+                <span class="tag">候选商品：${candidates.length ? candidates.map(item => `${item.name} ${item.count}`).join(" / ") : "暂无"}</span>
+              </div>
+              <div class="pain-desc">优先处理“商品页 + 高优先级 + 候选商品名明确”的线索；内容型文章、菜谱和榜单先观察，确认后再转为 SKU。</div>
+            </div>
+            <div class="pain-list" style="margin-top: 10px;">
+              ${topList || `<div class="notice">暂无待处理 Top 线索。</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function leadInsightScore(item) {
+      let score = 0;
+      if (item.priority === "高") score += 45;
+      if (item.priority === "中") score += 22;
+      if (String(item.recommendedAction || "").includes("高优先级")) score += 30;
+      if (String(item.recommendedAction || "").includes("忽略")) score -= 30;
+      const candidate = item.candidateProductName || item.productName || "";
+      if (candidate && !String(candidate).includes("待确认")) score += 20;
+      if (item.brand && !["待补充", "待确认", "未知"].includes(item.brand)) score += 10;
+      if (["商品页", "品牌官网"].includes(item.sourceType)) score += 25;
+      if (["视频内容", "招商信息"].includes(item.sourceType)) score += 10;
+      if (["菜谱/做法", "新闻文章"].includes(item.sourceType)) score -= 10;
+      if (["京东", "天猫", "淘宝", "抖音电商", "拼多多", "1688"].includes(item.platform)) score += 12;
+      if (item.isLikelyNew) score += 10;
+      if (item.isLikelyHot) score += 10;
+      if (item.status === "待确认") score += 5;
+      return score;
+    }
+
+    function dailyInsightReason(item) {
+      const reasons = [];
+      const candidate = item.candidateProductName || item.productName;
+      if (candidate && !String(candidate).includes("待确认")) reasons.push(`候选商品：${candidate}`);
+      if (item.sourceType) reasons.push(`来源类型：${item.sourceType}`);
+      if (item.isLikelyNew) reasons.push("疑似新品");
+      if (item.isLikelyHot) reasons.push("疑似爆款");
+      if (item.brand && !["待补充", "待确认", "未知"].includes(item.brand)) reasons.push(`品牌：${item.brand}`);
+      return reasons.length ? reasons.join("；") : "需要人工查看标题、摘要和来源链接";
+    }
+
+    function topCounts(values = []) {
+      const counts = new Map();
+      values.filter(Boolean).forEach(value => {
+        const key = String(value).trim() || "待确认";
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      return [...counts.entries()]
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "zh-CN"));
+    }
+
+
+    function renderDiscoverySummary() {
+      const summary = state.lastDiscoverySummary;
+      if (!summary) {
+        el("discoverySummary").innerHTML = `
+          <div class="notice">本次搜索后，这里会汇总平台分布、品类分布、高优先级线索、疑似新品和疑似爆款。</div>
+        `;
+        return;
+      }
+      const topPlatforms = renderSummaryTags(summary.topPlatforms);
+      const topBrands = renderSummaryTags(summary.topBrands);
+      const topCategories = renderSummaryTags(summary.topCategories);
+      const recommended = (summary.recommended || []).map(item => `
+        <div class="pain-item">
+          <div class="pain-title">
+            <span>${escapeHtml(item.title)}</span>
+            <span class="tag ${item.priority === "高" ? "risk" : "new"}">${escapeHtml(item.priority)}优先级</span>
+          </div>
+          <div class="pain-desc">${escapeHtml(item.brand)} · ${escapeHtml(item.platform)} · ${escapeHtml(item.category)} · ${escapeHtml(item.sourceType || "来源待判定")} · ${escapeHtml(item.recommendedAction || "需要人工判断")} · 可信度 ${escapeHtml(item.score)}。${escapeHtml(item.reason)}</div>
+        </div>
+      `).join("");
+      el("discoverySummary").innerHTML = `
+        <div class="summary-grid">
+          <div class="summary-card"><span class="muted">新增线索</span><strong>${escapeHtml(summary.resultCount)}</strong></div>
+          <div class="summary-card"><span class="muted">高优先级</span><strong>${escapeHtml(summary.highPriorityCount)}</strong></div>
+          <div class="summary-card"><span class="muted">疑似新品</span><strong>${escapeHtml(summary.likelyNewCount)}</strong></div>
+          <div class="summary-card"><span class="muted">疑似爆款</span><strong>${escapeHtml(summary.likelyHotCount)}</strong></div>
+        </div>
+        <div class="pain-item" style="margin-top: 10px;">
+          <div class="pain-title"><span>本次搜索汇总分析</span><span class="tag blue">${escapeHtml(summary.provider)}</span></div>
+          <div class="summary-list">${topPlatforms}${topBrands}${topCategories}</div>
+          <div class="pain-desc">${(summary.notes || []).map(escapeHtml).join(" ")}</div>
+        </div>
+        ${recommended ? `<div class="pain-list" style="margin-top: 10px;">${recommended}</div>` : ""}
+      `;
+    }
+
+    function renderSummaryTags(items = []) {
+      return items.length
+        ? items.map(item => `<span class="tag">${escapeHtml(item.name)} ${escapeHtml(item.count)}</span>`).join("")
+        : `<span class="tag">暂无</span>`;
+    }
+
+    function renderNewCards(items) {
+      const newItems = items.filter(item => item.isNew);
+      el("newCards").innerHTML = newItems.length ? newItems.map(item => `
+        <article class="panel info-card">
+          <div class="card-top">
+            <div class="thumb ${categoryClass(item.category)}" aria-hidden="true"></div>
+            <span class="brand-badge">${escapeHtml(item.brand)}</span>
+          </div>
+          <div class="card-title">${escapeHtml(item.name)}</div>
+          <div class="card-meta">
+            <span>${escapeHtml(item.category)}</span>
+            <span>${escapeHtml(item.platform)}</span>
+            <span>${escapeHtml(item.spec)}</span>
+            <span>${item.price ? yuan(item.price) : "待补价"}</span>
+          </div>
+          <div class="product-tags">${(item.tags || []).map(tag => `<span class="tag win">${escapeHtml(tag)}</span>`).join("")}</div>
+        </article>
+      `).join("") : `<article class="panel empty">没有匹配新品</article>`;
+    }
+
+    function renderComments(items) {
+      const painMap = {};
+      items.forEach(item => (item.sentiment || []).forEach(tag => painMap[tag] = (painMap[tag] || 0) + 1));
+      const pains = Object.entries(painMap).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const max = Math.max(...pains.map(item => item[1]), 1);
+      el("painList").innerHTML = pains.length ? pains.map(([tag, count]) => `
+        <div class="pain-item">
+          <div class="pain-title"><span>${escapeHtml(tag)}</span><span class="metric">${count}</span></div>
+          <div class="bar-track" style="margin-top: 10px;"><div class="bar-fill" style="width: ${count / max * 100}%"></div></div>
+        </div>
+      `).join("") : `<div class="empty">真实评论接入后，这里会显示差评痛点。</div>`;
+
+      const chances = [
+        { title: "空气炸锅专用", desc: "鸡块、鸡米花、小酥肉都适合跟踪酥脆口感、出餐时间和家庭场景。", tag: "场景" },
+        { title: "低脂高蛋白", desc: "鸡胸、鸡排、鸡柳适合观察健身人群，但要同步跟踪口感偏柴反馈。", tag: "人群" },
+        { title: "儿童友好低盐", desc: "儿童、早餐和偏咸反馈同时出现时，适合评估低盐小规格产品。", tag: "口味" },
+        { title: "露营烧烤组合", desc: "肉串、翅根、烤肠适合做季节场景组合，并监控抖音、小红书内容热度。", tag: "组合" }
+      ];
+      el("chanceList").innerHTML = chances.map(item => `
+        <div class="pain-item">
+          <div class="pain-title"><span>${escapeHtml(item.title)}</span><span class="tag win">${escapeHtml(item.tag)}</span></div>
+          <div class="pain-desc">${escapeHtml(item.desc)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderSettings() {
+      const providers = state.status?.providers || {};
+      const rows = [
+        ["阿里云联网搜索", providers.aliyun, "国内搜索源，配置后优先使用"],
+        ["Tavily Search API", providers.tavily, "推荐，适合先把联网发现跑起来"],
+        ["Bing Web Search API", providers.bing, "微软搜索 API，结果稳定"],
+        ["SerpAPI", providers.serpapi, "可接多搜索引擎，适合补充"],
+        ["DuckDuckGo 兜底", providers.fallbackDuckDuckGo, "无需 Key，但中文电商信息较弱"],
+        ["电商价格/销量/评论", false, "需要平台授权或第三方数据服务"]
+      ];
+      el("providerList").innerHTML = rows.map(([name, enabled, desc]) => `
+        <div class="pain-item">
+          <div class="pain-title"><span>${escapeHtml(name)}</span><span class="tag ${enabled ? "win" : "risk"}">${enabled ? "已启用" : "未启用"}</span></div>
+          <div class="pain-desc">${escapeHtml(desc)}</div>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.tab === tabName));
+      document.querySelectorAll(".tab-page").forEach(page => page.classList.add("hidden"));
+      el(`tab-${tabName}`).classList.remove("hidden");
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => switchTab(tab.dataset.tab)));
+      el("brandChecks").addEventListener("change", () => {
+        state.selectedBrands = new Set(Array.from(document.querySelectorAll("#brandChecks input:checked")).map(item => item.value));
+        render();
+      });
+      ["keywordInput", "categorySelect", "platformSelect", "sourceSelect", "confirmSelect"].forEach(id => el(id).addEventListener("input", render));
+      ["categorySelect", "platformSelect", "sourceSelect", "confirmSelect"].forEach(id => el(id).addEventListener("change", render));
+      ["discoverPlatformFilter", "discoverCategoryFilter", "discoverPriorityFilter", "discoverStatusFilter"]
+        .forEach(id => el(id).addEventListener("change", renderDiscoveries));
+      el("exportBtn").addEventListener("click", exportCsv);
+      el("backupBtn").addEventListener("click", exportBackupJson);
+      el("resetBtn").addEventListener("click", async () => {
+        if (!confirm("确定恢复样例数据吗？这会清空你手动录入的 SKU。")) return;
+        await api("/api/products/reset", { method: "POST", body: "{}" });
+        await loadAll();
+      });
+      el("discoverForm").addEventListener("submit", runDiscover);
+      el("testDiscoverBtn").addEventListener("click", generateTestDiscoveries);
+      el("entryForm").addEventListener("submit", addProduct);
+    }
+
+    async function runDiscover(event) {
+      event.preventDefault();
+      el("discoverBtn").disabled = true;
+      el("discoverStatus").textContent = "正在联网扫描";
+      el("discoverStatus").className = "pill warn";
+      try {
+        const result = await api("/api/discover", {
+          method: "POST",
+          body: JSON.stringify({
+            keyword: el("discoverKeyword").value,
+            maxResults: Number(el("discoverMax").value)
+          })
+        });
+        el("discoverStatus").textContent = result.added
+          ? `新增 ${result.added} 条线索`
+          : `新增 0 条线索：${result.zeroReason || "可能没有 API Key、免费搜索源结果不足、外网访问失败或结果重复。"}`;
+        el("discoverStatus").className = result.added ? "pill good" : "pill warn";
+        state.lastDiscoverySummary = result.summary || null;
+        await loadAll();
+        switchTab("discover");
+      } catch (error) {
+        el("discoverStatus").textContent = error.message;
+        el("discoverStatus").className = "pill bad";
+      } finally {
+        el("discoverBtn").disabled = false;
+      }
+    }
+
+    async function generateTestDiscoveries() {
+      el("testDiscoverBtn").disabled = true;
+      el("discoverStatus").textContent = "正在生成测试线索";
+      el("discoverStatus").className = "pill warn";
+      try {
+        const result = await api("/api/discover/test", {
+          method: "POST",
+          body: JSON.stringify({ keyword: el("discoverKeyword").value || "速冻小酥肉" })
+        });
+        el("discoverStatus").textContent = `已生成 ${result.added} 条测试线索`;
+        el("discoverStatus").className = "pill good";
+        state.lastDiscoverySummary = result.summary || null;
+        await loadAll();
+        switchTab("discover");
+      } catch (error) {
+        el("discoverStatus").textContent = error.message;
+        el("discoverStatus").className = "pill bad";
+      } finally {
+        el("testDiscoverBtn").disabled = false;
+      }
+    }
+
+    async function addProduct(event) {
+      event.preventDefault();
+      const item = {
+        brand: el("entryBrand").value,
+        name: el("entryName").value,
+        category: el("entryCategory").value,
+        platform: el("entryPlatform").value,
+        spec: el("entrySpec").value,
+        weightKg: Number(el("entryWeight").value || 0),
+        price: Number(el("entryPrice").value || 0),
+        sales: Number(el("entrySales").value || 0),
+        reviews: Number(el("entryReviews").value || 0),
+        rating: Number(el("entryRating").value || 0),
+        isNew: el("entryIsNew").value === "true",
+        url: el("entryUrl").value,
+        tags: el("entryTags").value,
+        sentiment: el("entryTags").value.split(/[,，、\n]/).filter(tag => /咸|油|贵|少|柴|碎|差|弱|重/.test(tag)),
+        dataSource: "人工录入"
+      };
+      await api("/api/products", { method: "POST", body: JSON.stringify(item) });
+      event.target.reset();
+      await loadAll();
+      switchTab("sku");
+    }
+
+
+    window.editProduct = async function(id) {
+      const item = state.products.find(product => product.id === id);
+      if (!item) {
+        alert("没有找到这个 SKU，请刷新后再试。");
+        return;
+      }
+      const nextName = prompt("商品名", item.name || "");
+      if (nextName === null) return;
+      const nextBrand = prompt("品牌", item.brand || "待补充");
+      if (nextBrand === null) return;
+      const nextPlatform = prompt("平台", item.platform || "待补充");
+      if (nextPlatform === null) return;
+      const nextCategory = prompt("品类", item.category || "待补充");
+      if (nextCategory === null) return;
+      const nextSpec = prompt("规格", item.spec || "待补充");
+      if (nextSpec === null) return;
+      const nextPrice = prompt("到手价，未知可留空", positiveValue(item.price) ? String(item.price) : "");
+      if (nextPrice === null) return;
+      const nextSales = prompt("月销，未知可留空", positiveValue(item.sales) ? String(item.sales) : "");
+      if (nextSales === null) return;
+      const nextReviews = prompt("评论数，未知可留空", positiveValue(item.reviews) ? String(item.reviews) : "");
+      if (nextReviews === null) return;
+      const nextRating = prompt("评分，未知可留空", positiveValue(item.rating) ? String(item.rating) : "");
+      if (nextRating === null) return;
+      const nextTags = prompt("标签，用逗号分隔", (item.tags || []).join("，"));
+      if (nextTags === null) return;
+      try {
+        await api("/api/products/update", {
+          method: "POST",
+          body: JSON.stringify({
+            id,
+            name: nextName,
+            brand: nextBrand,
+            platform: nextPlatform,
+            category: nextCategory,
+            spec: nextSpec,
+            price: nextPrice,
+            sales: nextSales,
+            reviews: nextReviews,
+            rating: nextRating,
+            tags: nextTags
+          })
+        });
+        await loadAll();
+        switchTab("sku");
+      } catch (error) {
+        alert(`编辑失败：${error.message}`);
+      }
+    };
+
+    window.confirmProduct = async function(id) {
+      const item = state.products.find(product => product.id === id);
+      const name = item ? item.name : id;
+      if (!confirm(`确认这条 SKU 已经人工核对无误吗？\n${name}`)) return;
+      try {
+        await api("/api/products/confirm", { method: "POST", body: JSON.stringify({ id }) });
+        await loadAll();
+        switchTab("sku");
+      } catch (error) {
+        alert(`确认失败：${error.message}`);
+      }
+    };
+
+    window.deleteProduct = async function(id) {
+      const item = state.products.find(product => product.id === id);
+      const name = item ? item.name : id;
+      if (!confirm(`确认删除这个 SKU 吗？\n${name}`)) return;
+      try {
+        await api("/api/products/delete", { method: "POST", body: JSON.stringify({ id }) });
+        await loadAll();
+        switchTab("sku");
+      } catch (error) {
+        alert(`删除失败：${error.message}`);
+      }
+    };
+
+    window.acceptDiscovery = async function(id) {
+      await api("/api/discoveries/accept", { method: "POST", body: JSON.stringify({ id }) });
+      await loadAll();
+      switchTab("sku");
+    };
+
+    window.ignoreDiscovery = async function(id) {
+      await api("/api/discoveries/ignore", { method: "POST", body: JSON.stringify({ id }) });
+      await loadAll();
+    };
+
+
+    async function acceptDiscovery(id) {
+      const discovery = state.discoveries.find(item => item.id === id);
+      const title = discovery?.productName || discovery?.title || "这条线索";
+      if (!confirm(`把“${title}”转为 SKU 吗？\n\n转入后仍是“待人工确认”，需要你在 SKU 库里编辑、确认。`)) return;
+      await api("/api/discoveries/accept", {
+        method: "POST",
+        body: JSON.stringify({ id })
+      });
+      await loadAll();
+      switchTab("sku");
+    }
+
+    async function ignoreDiscovery(id) {
+      const discovery = state.discoveries.find(item => item.id === id);
+      const title = discovery?.productName || discovery?.title || "这条线索";
+      if (!confirm(`忽略“${title}”吗？\n\n忽略后仍会留在线索池，可以通过状态筛选查看。`)) return;
+      await api("/api/discoveries/ignore", {
+        method: "POST",
+        body: JSON.stringify({ id })
+      });
+      await loadAll();
+      switchTab("discover");
+    }
+
+    async function deleteDiscovery(id) {
+      const discovery = state.discoveries.find(item => item.id === id);
+      const title = discovery?.productName || discovery?.title || "这条线索";
+      if (!confirm(`永久删除线索“${title}”吗？\n\n这个操作只删除线索池记录，不会删除已经转入 SKU 库的商品。`)) return;
+      await api("/api/discoveries/delete", {
+        method: "POST",
+        body: JSON.stringify({ id })
+      });
+      await loadAll();
+      switchTab("discover");
+    }
+
+    async function confirmProduct(id) {
+      const product = state.products.find(item => item.id === id);
+      if (!product) return alert("没有找到这个 SKU");
+      if (!confirm(`确认“${displayProductName(product)}”为正式 SKU 吗？\n\n确认前请确保商品名、品牌、平台、规格等信息已经人工核对。`)) return;
+      await api("/api/products/confirm", {
+        method: "POST",
+        body: JSON.stringify({ id })
+      });
+      await loadAll();
+      switchTab("sku");
+    }
+
+    async function deleteProduct(id) {
+      const product = state.products.find(item => item.id === id);
+      if (!product) return alert("没有找到这个 SKU");
+      if (!confirm(`永久删除 SKU“${displayProductName(product)}”吗？\n\n删除后不可恢复，建议只删除明显错误或测试数据。`)) return;
+      await api("/api/products/delete", {
+        method: "POST",
+        body: JSON.stringify({ id })
+      });
+      await loadAll();
+      switchTab("sku");
+    }
+
+    async function editProduct(id) {
+      const product = state.products.find(item => item.id === id);
+      if (!product) return alert("没有找到这个 SKU");
+
+      const ask = (label, value) => prompt(label, value ?? "");
+      const name = ask("商品名", product.name || "");
+      if (name === null) return;
+      const brand = ask("品牌", product.brand || "");
+      if (brand === null) return;
+      const platform = ask("平台", product.platform || "");
+      if (platform === null) return;
+      const category = ask("品类", product.category || "");
+      if (category === null) return;
+      const spec = ask("规格", product.spec || "");
+      if (spec === null) return;
+      const price = ask("到手价；不知道就留空", positiveValue(product.price) ? product.price : "");
+      if (price === null) return;
+      const sales = ask("月销；不知道就留空", positiveValue(product.sales) ? product.sales : "");
+      if (sales === null) return;
+      const reviews = ask("评论数；不知道就留空", positiveValue(product.reviews) ? product.reviews : "");
+      if (reviews === null) return;
+      const rating = ask("评分；不知道就留空", positiveValue(product.rating) ? product.rating : "");
+      if (rating === null) return;
+      const tags = ask("标签；用逗号分隔", (product.tags || []).join("，"));
+      if (tags === null) return;
+
+      await api("/api/products/update", {
+        method: "POST",
+        body: JSON.stringify({
+          id,
+          name,
+          brand,
+          platform,
+          category,
+          spec,
+          price,
+          sales,
+          reviews,
+          rating,
+          tags
+        })
+      });
+      await loadAll();
+      switchTab("sku");
+    }
+
+
+    function productStatus(item) {
+      return item.status === "已确认" || item.confirmationStatus === "已确认" ? "已确认" : "待人工确认";
+    }
+
+    function displayProductName(item) {
+      const raw = item.name || item.productName || "待确认商品";
+      return productStatus(item) === "已确认"
+        ? String(raw).replace(/（待确认）$/g, "").replace(/\(待确认\)$/g, "")
+        : raw;
+    }
+
+    function displayBrand(item) {
+      const brand = item.brand || "待补充";
+      return brand === "待确认" ? "待补充" : brand;
+    }
+
+    function visibleProductTags(item) {
+      const hidden = new Set(["待人工确认", "已人工确认", "已人工编辑", "待确认", "已确认"]);
+      return unique((item.tags || []).filter(tag => tag && !hidden.has(tag)));
+    }
+
+    async function exportBackupJson() {
+      try {
+        const data = await api("/api/backup", { requirePassword: true });
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `竞品雷达完整备份_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        alert(`备份失败：${error.message}`);
+      }
+    }
+
+    function exportCsv() {
+      const items = getFilteredProducts();
+      const header = ["品牌", "品名", "品类", "平台", "规格", "重量kg", "到手价", "元/kg", "月销展示", "评论数", "评分", "是否新品", "数据来源", "更新时间", "链接", "标签"];
+      const rows = items.map(item => [
+        item.brand, item.name, item.category, item.platform, item.spec, item.weightKg, item.price,
+        pricePerKg(item).toFixed(2), item.sales || 0, item.reviews || 0, item.rating || 0,
+        item.isNew ? "是" : "否", item.dataSource || "", item.updated || "", item.url || "", (item.tags || []).join("|")
+      ]);
+      const csv = [header, ...rows].map(row => row.map(cell => `"${String(cell ?? "").replaceAll('"', '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `竞品雷达_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function pricePerKg(item) {
+      return Number(item.weightKg) > 0 ? Number(item.price || 0) / Number(item.weightKg) : 0;
+    }
+
+    function yuan(value) {
+      return "¥" + Number(value || 0).toFixed(1);
+    }
+
+    function formatNumber(value) {
+      return Number(value || 0).toLocaleString("zh-CN");
+    }
+
+    function hasValue(value) {
+      return value !== null && value !== undefined && value !== "";
+    }
+
+    function unique(values) {
+      return Array.from(new Set(values.filter(Boolean)));
+    }
+
+    function categoryClass(category) {
+      if (/丸|圈/.test(category || "")) return "ball";
+      if (/肠/.test(category || "")) return "sausage";
+      if (/酥肉/.test(category || "")) return "pork";
+      return "chicken";
+    }
+
+    el("todayPill").textContent = new Date().toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" });
+    bindEvents();
+    loadAll();
+  </script>
+</body>
+</html>

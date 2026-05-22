@@ -1,0 +1,14 @@
+{
+  "name": "royal-tiger-competitor-radar",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "smoke-test": "node server.mjs --smoke-test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {}
+}

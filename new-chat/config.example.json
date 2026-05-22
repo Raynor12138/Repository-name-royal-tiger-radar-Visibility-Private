@@ -1,0 +1,29 @@
+{
+  "_说明": "复制本文件为 config.local.json 后填写。也可以不用这个文件，改用环境变量。",
+  "_环境变量名": {
+    "aliyunSearchApiKey": "ALIYUN_SEARCH_API_KEY",
+    "aliyunSearchHost": "ALIYUN_SEARCH_HOST",
+    "aliyunSearchWorkspace": "ALIYUN_SEARCH_WORKSPACE",
+    "aliyunSearchServiceId": "ALIYUN_SEARCH_SERVICE_ID",
+    "tavilyApiKey": "TAVILY_API_KEY",
+    "bingSearchApiKey": "BING_SEARCH_API_KEY",
+    "serpApiKey": "SERPAPI_API_KEY"
+  },
+  "port": 8765,
+  "host": "127.0.0.1",
+  "defaultKeyword": "速冻调理肉制品",
+  "autoScanIntervalMinutes": 0,
+  "aliyunSearchApiKey": "",
+  "aliyunSearchHost": "https://default-j01.platform-cn-shanghai.opensearch.aliyuncs.com",
+  "aliyunSearchWorkspace": "default",
+  "aliyunSearchServiceId": "ops-web-search-001",
+  "tavilyApiKey": "",
+  "bingSearchApiKey": "",
+  "serpApiKey": "",
+  "_部署说明": {
+    "ACCESS_PASSWORD": "线上演示建议设置访问密码。设置后，搜索/转SKU/编辑/删除/备份等写操作需要密码。",
+    "PORT": "云平台通常自动提供 PORT，本地不用填。",
+    "HOST": "云平台可设 0.0.0.0；本地默认 127.0.0.1。"
+  },
+  "accessPassword": ""
+}

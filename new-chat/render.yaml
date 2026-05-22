@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: royal-tiger-radar
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: HOST
+        value: 0.0.0.0
+      - key: ACCESS_PASSWORD
+        sync: false
+      - key: ALIYUN_SEARCH_API_KEY
+        sync: false
+      - key: ALIYUN_SEARCH_HOST
+        value: https://default-fts8.platform-cn-shanghai.opensearch.aliyuncs.com
+      - key: ALIYUN_SEARCH_WORKSPACE
+        value: default
+      - key: ALIYUN_SEARCH_SERVICE_ID
+        value: ops-web-search-001
